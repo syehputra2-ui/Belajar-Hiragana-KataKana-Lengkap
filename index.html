@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Sehputra Portofolio & Hiragana Interaktif</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Reset & basics */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;font-family:'Poppins',sans-serif;overflow-x:hidden;scroll-behavior:smooth;}
+body{background:linear-gradient(270deg,#e0f0ff,#d0e6ff,#b0cfff);background-size:600% 600%;animation:gradientBG 20s ease infinite;color:#333;position:relative;cursor:none;}
+body.dark{background:#111;color:#eee;}
+
+/* Gradient animation */
+@keyframes gradientBG{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+
+/* Preloader */
+#preloader{position:fixed;top:0;left:0;width:100%;height:100%;background:#111;display:flex;justify-content:center;align-items:center;z-index:5000;flex-direction:column;}
+#preloader div{width:50px;height:50px;border:5px solid #6a82fb;border-top:5px solid #ff6ec4;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:15px;}
+@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+
+/* Header */
+header{text-align:center;padding:50px 20px;position:sticky;top:0;z-index:100;background:linear-gradient(135deg,#4b6cb7,#6a82fb);color:white;clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);}
+header h1{font-size:3em;margin-bottom:10px;font-weight:700;transition:0.2s;}
+header p{font-size:1.2em;transition:0.2s;}
+
+/* Scroll bar */
+#progressBar{position:fixed;top:0;left:0;height:5px;background:#ff6ec4;width:0%;z-index:1001;transition:width 0.25s;}
+
+/* Navigation */
+nav{display:flex;justify-content:center;margin:20px 0;position:sticky;top:150px;z-index:90;gap:10px;}
+nav button{padding:12px 30px;border:none;border-radius:50px;background:linear-gradient(45deg,#4b6cb7,#6a82fb);color:white;font-weight:600;cursor:pointer;transition:0.3s;}
+nav button:hover{transform:scale(1.05);}
+
+/* Filter Kategori */
+#filterBtns{text-align:center;margin:15px 0;}
+.filterBtn{padding:10px 15px;margin:0 5px;border:none;border-radius:20px;background:#6a82fb;color:white;cursor:pointer;transition:0.3s;}
+.filterBtn:hover{background:#ff6ec4;}
+
+/* Card portofolio */
+#portfolioSection{max-width:1200px;margin:20px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;padding:0 20px;overflow-y:auto;height:calc(100vh - 250px);}
+.card{background:rgba(255,255,255,0.1);backdrop-filter:blur(12px);border-radius:20px;box-shadow:0 10px 25px rgba(0,0,0,0.1);padding:25px;text-align:center;transition:0.4s ease-in-out;cursor:pointer;position:relative;overflow:hidden;opacity:0;transform:translateY(30px);}
+.card:hover{transform:translateY(-10px) rotateX(5deg);box-shadow:0 15px 30px rgba(255,110,196,0.4);}
+.card h3{margin-bottom:10px;color:#4b6cb7;transition:0.4s;position:relative;z-index:1;}
+.card:hover h3{color:#ff6ec4;text-shadow:0 0 15px rgba(255,110,196,0.8);}
+.card p{font-size:0.95em;line-height:1.5;transition:0.3s;position:relative;z-index:1;}
+.card button.tutorialBtn{margin-top:10px;padding:8px 12px;border:none;border-radius:8px;background:#6a82fb;color:white;cursor:pointer;transition:0.4s;position:relative;z-index:1;}
+.card button.tutorialBtn:hover{background:linear-gradient(45deg,#ff6ec4,#7873f5);transform:scale(1.15) rotate(-2deg);}
+
+/* Tutorial overlay */
+#tutorialOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:2000;justify-content:center;align-items:center;}
+#tutorialContent{background:white;border-radius:15px;max-width:600px;width:90%;padding:25px;text-align:left;max-height:80%;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,0.3);}
+#tutorialClose{position:absolute;top:20px;right:20px;background:#e74c3c;color:white;border:none;padding:8px 12px;border-radius:50%;font-size:1.2em;cursor:pointer;}
+
+/* Game fullscreen */
+#gameContainer{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#111,#222);z-index:999;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:3px solid #4b6cb7;border-radius:20px;box-shadow:0 10px 25px rgba(0,0,0,0.5);}
+#gameFrame{flex:1;width:90%;height:90%;border:3px solid #ff6ec4;border-radius:15px;}
+
+/* Side menu */
+#toggleMenuBtn{position:fixed;top:15px;right:15px;z-index:1001;width:40px;height:40px;border-radius:50%;border:none;background:transparent;color:white;font-size:1.3em;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:0.3s transform,0.3s color;}
+#toggleMenuBtn:hover{color:#9b59b6;transform:rotate(20deg) scale(1.1);}
+#sideMenu{position:fixed;top:75px;right:-260px;width:240px;background:rgba(0,0,0,0.6);border-radius:15px;display:flex;flex-direction:column;gap:12px;padding:15px;transition:0.5s ease;opacity:0;backdrop-filter:blur(5px);}
+#sideMenu.show{right:20px;opacity:1;}
+#sideMenu button,#sideMenu select{padding:10px 5px;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:0.3s ease, transform 0.3s ease;}
+#sideMenu button:hover,#sideMenu select:hover{transform:scale(1.05);background:linear-gradient(45deg,#4b6cb7,#ff6ec4);color:white;}
+#sideMenu button.active{background:linear-gradient(45deg,#ff6ec4,#7873f5);color:white;}
+#spotifyBtn {background: rgba(255,255,255,0.2); color:white; border:none; border-radius:10px; cursor:pointer; transition:0.3s;}
+#spotifyBtn:hover {background: rgba(255,255,255,0.35); transform:scale(1.05);}
+
+/* Back to top */
+#backToTop{position:fixed;bottom:20px;right:20px;background:#6a82fb;color:white;border:none;padding:10px 15px;border-radius:50px;cursor:pointer;z-index:1000;display:none;transition:0.3s;}
+#backToTop:hover{background:#9b59b6;transform:scale(1.1);}
+
+/* Footer */
+footer{text-align:center;padding:20px;background:#4b6cb7;color:white;font-size:0.9em;}
+
+/* Mouse light trail */
+.trail{position:absolute;width:8px;height:8px;border-radius:50%;background:#ff6ec4;pointer-events:none;opacity:0.7;animation:trailFade 0.6s forwards;}
+@keyframes trailFade{0%{opacity:0.7;transform:scale(1);}100%{opacity:0;transform:scale(0.1);}}
+</style>
+</head>
+<body>
+
+<div id="preloader">
+  <div></div>
+  <p style="color:white;">Loading Web...</p>
+</div>
+
+<div id="progressBar"></div>
+
+<header>
+<h1 id="headerTitle">Sehputra Portofolio</h1>
+<p id="headerSubtitle">Lihat proyek saya & pelajari Hiragana interaktif</p>
+</header>
+
+<nav>
+<button id="btnHiragana">Belajar Hiragana</button>
+<button id="toggleDark">🌓</button>
+</nav>
+
+<div id="filterBtns">
+<button class="filterBtn" data-filter="all">Semua</button>
+<button class="filterBtn" data-filter="web">Web</button>
+<button class="filterBtn" data-filter="hiragana1">Hiragana 1</button>
+<button class="filterBtn" data-filter="hiragana2">Hiragana 2</button>
+</div>
+
+<div id="portfolioSection">
+<div class="card" data-category="web">
+<h3>💻 Proyek Web</h3>
+<p>Contoh proyek web interaktif, responsive, dan estetik.</p>
+<button class="tutorialBtn" data-steps='[{"text":"Klik proyek untuk demo"},{"text":"Hover card untuk efek animasi"}]'>Lihat Tutorial</button>
+</div>
+<div class="card" data-category="hiragana1">
+<h3>🎮 Game Hiragana 1</h3>
+<p>Belajar huruf Jepang (Hiragana) interaktif.</p>
+<button class="tutorialBtn" data-steps='[{"text":"Klik tombol Belajar Hiragana, pilih Hiragana 1"}]'>Lihat Tutorial</button>
+</div>
+<div class="card" data-category="hiragana2">
+<h3>🎮 Game Hiragana 2</h3>
+<p>Level lanjutan Hiragana.</p>
+<button class="tutorialBtn" data-steps='[{"text":"Klik tombol Belajar Hiragana, pilih Hiragana 2"}]'>Lihat Tutorial</button>
+</div>
+</div>
+
+<button id="backToTop">&#8679;</button>
+
+<div id="gameContainer">
+<iframe id="gameFrame" src=""></iframe>
+<button id="toggleMenuBtn">⚙️</button>
+<div id="sideMenu">
+  <button id="game1" class="active">Hiragana 1</button>
+  <button id="game2">Hiragana 2</button>
+  <select id="musicSelect">
+    <option value="https://www.example.com/musik1.mp3">Musik 1</option>
+    <option value="https://www.example.com/musik2.mp3">Musik 2</option>
+  </select>
+  <button id="spotifyBtn">Buka Spotify</button>
+  <button id="closeGame">Keluar</button>
+</div>
+<audio id="bgMusic" autoplay loop></audio>
+</div>
+
+<div id="tutorialOverlay">
+  <div id="tutorialContent">
+    <button id="tutorialClose">&times;</button>
+    <div id="tutorialSteps"></div>
+  </div>
+</div>
+
+<footer>
+<p>&copy; 2025 Sehputra — Dibuat dengan ❤️</p>
+</footer>
+
+<script>
+// Preloader
+window.addEventListener('load',()=>{document.getElementById('preloader').style.display='none';});
+
+// Elements
+const btnHiragana=document.getElementById('btnHiragana');
+const portfolioSection=document.getElementById('portfolioSection');
+const gameContainer=document.getElementById('gameContainer');
+const gameFrame=document.getElementById('gameFrame');
+const game1=document.getElementById('game1');
+const game2=document.getElementById('game2');
+const musicSelect=document.getElementById('musicSelect');
+const bgMusic=document.getElementById('bgMusic');
+const closeGame=document.getElementById('closeGame');
+const toggleMenuBtn=document.getElementById('toggleMenuBtn');
+const sideMenu=document.getElementById('sideMenu');
+const backToTop=document.getElementById('backToTop');
+const toggleDark=document.getElementById('toggleDark');
+const spotifyBtn=document.getElementById('spotifyBtn');
+const filterBtns=document.querySelectorAll('.filterBtn');
+const headerTitle=document.getElementById('headerTitle');
+const headerSubtitle=document.getElementById('headerSubtitle');
+let menuOpen=false;
+
+// Scroll & back-to-top
+window.addEventListener('scroll',()=>{
+  backToTop.style.display=window.scrollY>300?'block':'none';
+  const scrollTop=document.documentElement.scrollTop;
+  const scrollHeight=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+  document.getElementById('progressBar').style.width=(scrollTop/scrollHeight*100)+'%';
+
+  // Scroll reveal cards
+  document.querySelectorAll('.card').forEach(card=>{
+    const rect=card.getBoundingClientRect();
+    if(rect.top<window.innerHeight-50){
+      card.style.opacity=1;
+      card.style.transform='translateY(0)';
+    }
+  });
+});
+backToTop.addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});});
+
+// Dark/Light mode
+toggleDark.addEventListener('click',()=>{document.body.classList.toggle('dark');});
+
+// Open Hiragana Game
+btnHiragana.addEventListener('click',()=>{
+  gameContainer.style.display='flex';
+  gameFrame.src='https://syehputra2-ui.github.io/Game-Belajar-Hiragana-KataKana-/';
+});
+
+// Side Menu Toggle
+toggleMenuBtn.addEventListener('click',()=>{
+  menuOpen=!menuOpen;
+  sideMenu.classList.toggle('show',menuOpen);
+});
+
+// Game selection
+game1.addEventListener('click',()=>{gameFrame.src='https://syehputra2-ui.github.io/Game-Belajar-Hiragana-KataKana-/'; game1.classList.add('active'); game2.classList.remove('active');});
+game2.addEventListener('click',()=>{gameFrame.src='https://syehputra2-ui.github.io/Belajar-Hiragana-KataKana-Seru/'; game2.classList.add('active'); game1.classList.remove('active');});
+
+// Close game
+closeGame.addEventListener('click',()=>{gameContainer.style.display='none';gameFrame.src='';});
+
+// Spotify button
+spotifyBtn.addEventListener('click',()=>{window.open('https://open.spotify.com','_blank');});
+
+// Background music select
+musicSelect.addEventListener('change',()=>{bgMusic.src=musicSelect.value; bgMusic.play();});
+
+// Filter Portfolio
+filterBtns.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const filter=btn.getAttribute('data-filter');
+    document.querySelectorAll('#portfolioSection .card').forEach(card=>{
+      card.style.display=(filter==='all'||card.dataset.category===filter)?'block':'none';
+    });
+  });
+});
+
+// Tutorial overlay
+const tutorialBtns=document.querySelectorAll('.tutorialBtn');
+const tutorialOverlay=document.getElementById('tutorialOverlay');
+const tutorialContent=document.getElementById('tutorialSteps');
+const tutorialClose=document.getElementById('tutorialClose');
+
+tutorialBtns.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const steps=JSON.parse(btn.getAttribute('data-steps'));
+    tutorialContent.innerHTML=steps.map((s,i)=>`<p><strong>Step ${i+1}:</strong> ${s.text}</p>`).join('');
+    tutorialOverlay.style.display='flex';
+  });
+});
+tutorialClose.addEventListener('click',()=>{tutorialOverlay.style.display='none';});
+
+// Fade-in cards animation
+const cards=document.querySelectorAll('.card');
+cards.forEach((card,i)=>{
+  setTimeout(()=>{card.style.opacity=1;card.style.transform='translateY(0)';},200*i);
+});
+
+// Header 3D parallax
+document.addEventListener('mousemove',(e)=>{
+  const x=e.clientX/window.innerWidth-0.5;
+  const y=e.clientY/window.innerHeight-0.5;
+  headerTitle.style.transform=`rotateY(${x*15}deg) rotateX(${y*-15}deg)`;
+  headerSubtitle.style.transform=`rotateY(${x*10}deg) rotateX(${y*-10}deg)`;
+});
+
+// Mouse light trail
+document.addEventListener('mousemove',e=>{
+  const trail=document.createElement('div');
+  trail.classList.add('trail');
+  trail.style.left=e.pageX+'px';
+  trail.style.top=e.pageY+'px';
+  document.body.appendChild(trail);
+  setTimeout(()=>trail.remove(),600);
+});
+</script>
+</body>
+</html>
